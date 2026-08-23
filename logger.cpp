@@ -7,8 +7,6 @@
 #include <filesystem>
 
 
-
-
 Logger::Logger(const std::string& name_file, 
                LOGGING_INFO status,
                const std::string& file_path){
@@ -27,14 +25,22 @@ Logger::Logger(const std::string& name_file,
 void Logger::open_new_file(const std::string& name_file, const std::string& file_path){
     // init log file to create or add string in exist file
     // create path if path does not exist
+
     if (file_path != ""){
         std::filesystem::create_directories(file_path);
     }
+    
+    // use it to different type of end of path (/home/user/ or /home/user ) 
+    std::filesystem::path path = file_path;
+    std::filesystem::path fname = name_file;
+    std::filesystem::path path_plus_name = file_path / fname;
 
     if (LogFile.is_open()){
         LogFile.close();
     }
-    LogFile.open(file_path + name_file, std::ios::app);
+
+    LogFile.open(path_plus_name.string(), std::ios::app);
+
     if (!LogFile.is_open()){
         throw std::runtime_error("Cannot create file. Invalid path or name");
     }
