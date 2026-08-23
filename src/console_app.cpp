@@ -16,6 +16,7 @@ ConsoleApp::ConsoleApp(const std::string& name_log_file,
                        LogFile(new Logger(name_log_file, base_state, file_path)){}
 
 ConsoleApp::~ConsoleApp(){
+    // if app while not run up
     if (write_in_log_thread.joinable()){
         write_in_log_thread.join();
     }
@@ -31,7 +32,8 @@ void ConsoleApp::run() {
     std::string current_file_name = LogFile->get_name_file();
     std::string current_path = "current directory";
     if (LogFile->get_path_file() != ""){
-        std::string current_path = LogFile->get_path_file();
+        // if init class object was with path;
+        current_path = LogFile->get_path_file();
     } 
     LOGGING_INFO current_msg_status = LogFile->get_status();
 
@@ -123,17 +125,22 @@ void ConsoleApp::run() {
 
                 queue_mutex.lock();
 
-                delete LogFile;
+
+                if (LogFile != nullptr){
+                    delete LogFile;
+                    LogFile = nullptr;
+                }
 
                 try{
                     if (current_path == "none") {
                         LogFile = new Logger(current_file_name, current_msg_status); 
                         current_path = "current directory";
-                        break;
                     } else {
                         LogFile = new Logger(current_file_name, current_msg_status, current_path);
-                        break;
                     }
+
+                    queue_mutex.unlock();
+                    break;
                 }catch(const std::invalid_argument& e){
                     std::cout << "\n";
                     std::cout << "Error in name or path\n";
@@ -198,7 +205,7 @@ void ConsoleApp::stop(){
 void ConsoleApp::background_worker(){
     while (app_is_running){
         queue_mutex.lock();
-        if (msg_queue.empty()){
+        if (msg_queue.empty() || LogFile == nullptr){
             queue_mutex.unlock();
             // to avoid over working processor
             std::this_thread::sleep_for(std::chrono::milliseconds(10)); 

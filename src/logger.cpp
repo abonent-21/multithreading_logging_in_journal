@@ -114,7 +114,7 @@ void Logger::log_to_file(const std::string& message, LOGGING_INFO status){
             << std::put_time(&tm, "%Y-%m-%d %H:%M:%S") 
             << ":"
             << message
-            << "\n";
+            << std::endl;
 
 }
 
